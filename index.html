@@ -3,169 +3,536 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHISPA Directivos y Docentes — Skill IA (MINEDU · CNEB)</title>
+  <title>CHISPA // Agent Skill IA — MINEDU · CNEB</title>
   <meta name="description" content="Skill abierta de IA para PEI y PAT (EBR Polidocentes), Documento de Gestión (Unidocente/Multigrado), Matrices Pedagógicas (rúbricas analíticas por capacidades del CNEB) y Metas SMART." />
   <style>
     :root {
-      --primary: #1a5276;
-      --primary-dark: #0f3652;
-      --blue: #1565c0;
-      --accent: #f39c12;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #1c2a35;
-      --muted: #5a7085;
-      --border: #d8e4ef;
-      --radius: 14px;
+      --bg: #070b14;
+      --bg-elev: #0d1424;
+      --card: #111a2e;
+      --card-hover: #15213a;
+      --border: #1e2d4a;
+      --border-glow: #38bdf8;
+      --text: #e2e8f0;
+      --muted: #8b9bb8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --violet: #a78bfa;
+      --mono: ui-monospace, 'Cascadia Code', 'Fira Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --radius: 12px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.10), transparent 36%),
+        linear-gradient(rgba(30, 45, 74, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 45, 74, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
       color: var(--text);
       line-height: 1.6;
+      min-height: 100vh;
     }
-    .hero {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--blue) 100%);
-      color: #fff;
-      padding: 56px 20px 64px;
-      text-align: center;
+
+    /* Topbar estilo IDE */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border);
     }
-    .hero-inner { max-width: 920px; margin: 0 auto; }
-    .pill {
-      display: inline-block;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.28);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
       font-weight: 700;
-      letter-spacing: 0.4px;
+      font-size: 0.95rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    /* Hero */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 60px 20px 44px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 38px; }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .status-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
       margin-bottom: 16px;
+      color: #f8fafc;
     }
-    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-bottom: 12px; }
-    .hero p { font-size: 1.08rem; opacity: 0.92; max-width: 740px; margin: 0 auto 28px; }
-    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .hero h1 .hl {
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 26px;
+      max-width: 580px;
+    }
+    .hero-desc strong { color: var(--text); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
-      text-decoration: none; cursor: pointer; border: none; transition: transform .15s, opacity .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
     }
-    .btn:hover { transform: translateY(-2px); opacity: 0.95; }
-    .btn-gold { background: var(--accent); color: #1c2a35; }
-    .btn-white { background: #fff; color: var(--primary); }
-    .btn-outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.65); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #04101d;
+      box-shadow: 0 0 24px rgba(14, 165, 233, 0.28);
+    }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
 
-    main { max-width: 1060px; margin: -28px auto 64px; padding: 0 20px; }
-    .section { margin-top: 38px; }
-    .section-title { font-size: 1.45rem; color: var(--primary); margin-bottom: 6px; }
-    .section-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    /* Terminal preview */
+    .terminal {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .term-bar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .term-dots { display: flex; gap: 7px; }
+    .term-dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+    .term-title { color: var(--muted); font-size: 0.74rem; }
+    .term-body {
+      padding: 18px;
+      line-height: 1.75;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+    .t-prompt { color: var(--emerald); }
+    .t-cmd { color: #f8fafc; font-weight: 700; }
+    .t-dim { color: #64748b; }
+    .t-cyan { color: var(--cyan); }
+    .t-amber { color: var(--amber); }
+    .t-violet { color: var(--violet); }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--cyan);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    /* Secciones */
+    main { max-width: 1100px; margin: 0 auto 72px; padding: 0 20px; }
+    .section { margin-top: 52px; }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
-      box-shadow: 0 4px 16px rgba(26,82,118,0.07);
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.18s, transform 0.18s, background 0.18s;
+    }
+    .card:hover {
+      border-color: #334e7b;
+      background: var(--card-hover);
+      transform: translateY(-2px);
     }
     .card.destacada {
-      border: 2px solid var(--blue);
-      border-top: 5px solid #0d47a1;
-      background: linear-gradient(180deg, #f1f7ff 0%, #ffffff 42%);
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.10) 0%, var(--card) 55%);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.10);
     }
-    .card.pei { border-top: 4px solid var(--primary); }
-    .card.doc { border-top: 4px solid #d97706; }
-    .card.meta { border-top: 4px solid var(--accent); }
-    .tag {
-      align-self: flex-start;
-      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
-      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px;
-    }
-    .tag-blue { background: #dbeafe; color: #1e40af; }
-    .tag-amber { background: #fef3c7; color: #92400e; }
-    .tag-clave { background: #0d47a1; color: #fff; }
-    .tag-orange { background: #ffedd5; color: #9a3412; }
-    .card h3 { font-size: 1.18rem; color: var(--text); }
-    .card p { font-size: 0.92rem; color: #425466; }
-    .card ul { list-style: none; font-size: 0.86rem; color: #52657a; display: flex; flex-direction: column; gap: 4px; }
-    .card ul li::before { content: "✓ "; color: #1e8449; font-weight: 800; }
 
-    .install-box {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 4px 16px rgba(26,82,118,0.07);
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .cmd-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92rem;
-      margin: 12px 0 18px; overflow-x: auto;
+    .card-code {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .tag-cyan { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .tag-violet { background: rgba(167, 139, 250, 0.14); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+
+    .card h3 {
+      font-size: 1.15rem;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .card p strong { color: var(--text); }
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .card ul li::before {
+      content: "› ";
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-weight: 800;
+    }
+
+    /* Panel de instalación con pestañas */
+    .install-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: #0a101d;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px 0;
+      gap: 4px;
+    }
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+    .tab-content {
+      display: none;
+      padding: 22px;
+    }
+    .tab-content.active { display: block; }
+    .tab-content p { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
+    .tab-content strong { color: var(--text); }
+
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #050811;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 9px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-bottom: 14px;
     }
     .copy-btn {
-      background: #2563eb; color: #fff; border: none; border-radius: 7px;
-      padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .copy-btn:hover { background: #1d4ed8; }
-    .links-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
     .chip-link {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 14px; border-radius: 8px; background: #eef5fc; color: var(--primary);
-      text-decoration: none; font-weight: 600; font-size: 0.88rem; border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--cyan);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s, background 0.15s;
     }
-    .chip-link:hover { background: #ddebfb; }
+    .chip-link:hover {
+      border-color: var(--cyan);
+      background: var(--card-hover);
+    }
+
+    /* Árbol de archivos */
+    .tree-box {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
 
     footer {
-      text-align: center; padding: 28px 20px; color: var(--muted); font-size: 0.86rem;
-      border-top: 1px solid var(--border); background: #fff;
+      border-top: 1px solid var(--border);
+      background: #060911;
+      text-align: center;
+      padding: 26px 20px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
     }
-    footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>chispa-directivos <span style="color:var(--muted)">v1.0.0</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#gestion">./gestion</a>
+        <a href="#pedagogico">./matriz-cneb</a>
+        <a href="#instalar">./install</a>
+        <a href="#arquitectura">./tree</a>
+        <a href="https://github.com/gregoriohdd-rgb/chispa-directivos" target="_blank" rel="noopener">github ↗</a>
+      </div>
+    </div>
+  </nav>
+
   <header class="hero">
-    <div class="hero-inner">
-      <span class="pill">AGENT SKILL ABIERTA · MINEDU PERÚ · CNEB</span>
-      <h1>✨ CHISPA Directivos y Docentes</h1>
-      <p>
-        Instala a <strong>Chispa</strong> en <strong>Claude, Cursor, Codex, ChatGPT o Google Gemini</strong> para elaborar
-        <strong>PEI y PAT (EBR Polidocente)</strong>, <strong>Documento de Gestión (Unidocente / Multigrado)</strong>,
-        <strong>Matrices Pedagógicas</strong> y <strong>Metas SMART</strong> alineados al MINEDU.
+    <div>
+      <span class="status-pill">OPEN AGENT SKILL · MINEDU PERÚ · CNEB</span>
+      <h1>CHISPA <span class="hl">AI Skill</span><br />Directivos &amp; Docentes</h1>
+      <p class="hero-desc">
+        Paquete modular basado en el estándar <strong>Agent Skills (<code>SKILL.md</code>)</strong> para
+        <strong>Claude, Cursor, Codex, ChatGPT y Google Gemini</strong>. Genera
+        <strong>PEI/PAT (EBR Polidocente)</strong>, <strong>Documento de Gestión (Unidocente/Multigrado)</strong>,
+        <strong>Matrices Pedagógicas por capacidades</strong> y <strong>Metas SMART</strong>.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-gold" href="dist/chispa-directivos-skill.zip" download>⬇ Descargar Skill (.zip)</a>
-        <a class="btn btn-white" href="https://github.com/gregoriohdd-rgb/chispa-directivos" target="_blank" rel="noopener">Ver en GitHub</a>
-        <a class="btn btn-outline" href="https://planificador.ugelutcubamba.edu.pe/react-app/chispa" target="_blank" rel="noopener">Abrir Plataforma Web</a>
+        <a class="btn btn-primary" href="dist/chispa-directivos-skill.zip" download>⬇ download chispa-skill.zip</a>
+        <a class="btn btn-secondary" href="https://github.com/gregoriohdd-rgb/chispa-directivos" target="_blank" rel="noopener">&lt;/&gt; ver repositorio</a>
+      </div>
+    </div>
+
+    <div class="terminal" aria-label="Consola de instalación rápida">
+      <div class="term-bar">
+        <div class="term-dots">
+          <span class="dot-r"></span>
+          <span class="dot-y"></span>
+          <span class="dot-g"></span>
+        </div>
+        <span class="term-title">bash — chispa-directivos</span>
+      </div>
+      <div class="term-body">
+        <div><span class="t-prompt">$</span> <span class="t-cmd">npx skills add gregoriohdd-rgb/chispa-directivos</span></div>
+        <div class="t-dim">Resolving skill manifest...</div>
+        <div><span class="t-cyan">✓</span> Loaded <span class="t-amber">SKILL.md</span> (5 modes · 5 references)</div>
+        <div><span class="t-cyan">├─</span> [01] PEI + PAT <span class="t-dim">(EBR Polidocente)</span></div>
+        <div><span class="t-cyan">├─</span> [02] Documento de Gestión <span class="t-dim">(Unidocente/Multigrado)</span></div>
+        <div><span class="t-cyan">├─</span> [03] <span class="t-violet">Matriz Pedagógica</span> <span class="t-dim">(Rúbrica AD/A/B/C · CNEB)</span></div>
+        <div><span class="t-cyan">├─</span> [04] Meta SMART <span class="t-dim">(FODA → Objetivo → PAT)</span></div>
+        <div><span class="t-cyan">└─</span> [05] Auditoría de II.GG. <span class="t-dim">(Semáforo normativo)</span></div>
+        <div><span class="t-prompt">$</span> <span class="cursor"></span></div>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="section">
-      <h2 class="section-title">1. Instrumentos de Gestión Escolar (según tipo de IE)</h2>
-      <p class="section-sub">Chispa identifica automáticamente el tipo de Institución Educativa y aplica la normativa exacta del MINEDU.</p>
+    <section class="section" id="gestion">
+      <div class="sec-kicker">// 01. Instrumentos de Gestión Escolar</div>
+      <h2 class="section-title">Bifurcación automática según tipo de IE</h2>
+      <p class="section-sub">La skill identifica la característica de la Institución Educativa antes de redactar y evita mezclar normativa de 4 años con gestión anual.</p>
       <div class="grid-2">
-        <article class="card pei">
-          <span class="tag tag-blue">EBR · Polidocente completa</span>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-cyan">EBR · Polidocente Completa</span>
+            <span class="card-code">ref/01_pei_pat.md</span>
+          </div>
           <h3>🏫 PEI y PAT</h3>
-          <p>Para II. EE. de EBR polidocentes completas. Guía paso a paso con plantillas oficiales del Anexo 1 y Anexo 3.</p>
+          <p>Para <strong>Instituciones Educativas de EBR polidocentes completas</strong>. Guía paso a paso con plantillas oficiales Anexo 1 y Anexo 3.</p>
           <ul>
             <li>Identidad, propuesta pedagógica y de gestión (≤ 1,700 car.)</li>
             <li>Diagnóstico CGE 1–5 (Resultados + FODA Condiciones y Entorno)</li>
             <li>Objetivos CGE 1–2, metas SMART a 3–5 años y PAT por Comités</li>
           </ul>
         </article>
-        <article class="card doc">
-          <span class="tag tag-amber">Unidocente o Multigrado</span>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-amber">Unidocente / Multigrado</span>
+            <span class="card-code">ref/02_doc_gestion.md</span>
+          </div>
           <h3>📄 Documento de Gestión</h3>
-          <p>Para II. EE. unidocentes, polidocentes incompletas o multigrado sin red educativa (RVM 011-2019-MINEDU).</p>
+          <p>Para <strong>II. EE. unidocentes, polidocentes incompletas o multigrado</strong> que no integran una red educativa (RVM 011-2019-MINEDU).</p>
           <ul>
-            <li>Documento anual que integra PEI, PAT, PCI y Reglamento Interno</li>
+            <li>Documento anual integrado (PEI + PAT + PCI + RI)</li>
             <li>2 objetivos integrados (unidocente) o 5 objetivos (multigrado)</li>
             <li>Plan de estudios y normas de convivencia en positivo</li>
           </ul>
@@ -173,68 +540,130 @@
       </div>
     </section>
 
-    <section class="section">
-      <h2 class="section-title">2. Herramientas Pedagógicas y de Planificación (todas las II. EE.)</h2>
-      <p class="section-sub">Diseñadas tanto para equipos directivos como para docentes de aula en Inicial, Primaria y Secundaria.</p>
+    <section class="section" id="pedagogico">
+      <div class="sec-kicker">// 02. Herramientas Pedagógicas y de Planificación</div>
+      <h2 class="section-title">Matriz Pedagógica CNEB y Metas SMART</h2>
+      <p class="section-sub">Disponibles para equipos directivos y docentes de aula en Inicial, Primaria y Secundaria.</p>
       <div class="grid-2">
         <article class="card destacada">
-          <span class="tag tag-clave">⭐ Herramienta Clave · CNEB</span>
+          <div class="card-top">
+            <span class="tag tag-emerald">★ Módulo Clave · CNEB</span>
+            <span class="card-code">ref/03_matriz_pedagogica.md</span>
+          </div>
           <h3>📐 Matriz Pedagógica</h3>
           <p>Diseñada para que el <strong>directivo o docente</strong> elabore <strong>rúbricas analíticas por capacidades</strong> del CNEB en base a una <strong>situación significativa</strong>.</p>
           <ul>
             <li>Estándar de aprendizaje del ciclo y capacidades oficiales del CNEB</li>
-            <li>Propósito de aprendizaje (QUÉ + CÓMO + PARA QUÉ) para Secundaria</li>
-            <li>Descriptores observables diferenciados en los 4 niveles: AD, A, B y C</li>
+            <li>Propósito de aprendizaje (QUÉ + CÓMO + PARA QUÉ) en Secundaria</li>
+            <li>Descriptores observables diferenciados por nivel: AD, A, B y C</li>
           </ul>
         </article>
-        <article class="card meta">
-          <span class="tag tag-orange">Planificación por resultados</span>
-          <h3>🎯 Generador de Meta SMART y Auditoría</h3>
-          <p>Transforma un resultado del diagnóstico en cadena causal completa y audita borradores de PEI/PAT con semáforo técnico.</p>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-violet">Cadena Causal + Auditoría</span>
+            <span class="card-code">ref/04_metas_smart.md</span>
+          </div>
+          <h3>🎯 Metas SMART y Revisión Técnica</h3>
+          <p>Convierte evidencias diagnósticas en un plan completo y audita borradores de PEI/PAT con reporte por semáforo.</p>
           <ul>
             <li>Ciclo FODA → Diagnóstico → Objetivo → Meta SMART → Acciones PAT</li>
             <li>Interpretación rigurosa de la escala CNEB (C En Inicio = nivel más bajo)</li>
-            <li>Revisión con semáforo (🟢 Cumple · 🟡 Mejorable · 🔴 Corregir)</li>
+            <li>Auditoría con semáforo normativo (🟢 Cumple · 🟡 Mejorable · 🔴 Corregir)</li>
           </ul>
         </article>
       </div>
     </section>
 
-    <section class="section">
-      <h2 class="section-title">3. Cómo instalarla en tu IA favorita</h2>
-      <p class="section-sub">Una sola fuente abierta compatible con agentes modernos y plataformas web.</p>
-      <div class="install-box">
-        <strong>A) Claude Code, Cursor, Codex, Gemini CLI y agentes Agent Skills:</strong>
-        <div class="cmd-row">
-          <code id="cmd-install">npx skills add gregoriohdd-rgb/chispa-directivos</code>
-          <button class="copy-btn" onclick="copiarCmd()">Copiar</button>
+    <section class="section" id="instalar">
+      <div class="sec-kicker">// 03. Deployment &amp; Install</div>
+      <h2 class="section-title">Instala la Skill en tu entorno de IA</h2>
+      <p class="section-sub">Selecciona la plataforma donde vas a utilizar a Chispa.</p>
+
+      <div class="install-panel">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" onclick="openTab(event, 'tab-cli')">CLI / Agentes</button>
+          <button class="tab-btn" onclick="openTab(event, 'tab-claude')">Claude</button>
+          <button class="tab-btn" onclick="openTab(event, 'tab-chatgpt')">ChatGPT (Custom GPT)</button>
+          <button class="tab-btn" onclick="openTab(event, 'tab-gemini')">Google Gemini (Gem)</button>
         </div>
 
-        <strong>B) ChatGPT (Custom GPT), Google Gemini (Gem) y Claude web:</strong>
-        <div class="links-list">
-          <a class="chip-link" href="dist/chispa-directivos-skill.zip" download>📦 Descargar paquete .zip (Claude / respaldo)</a>
-          <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/blob/main/plataformas/chatgpt/instrucciones_custom_gpt.md" target="_blank" rel="noopener">🤖 Guía e instrucciones ChatGPT</a>
-          <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/blob/main/plataformas/gemini/instrucciones_gem.md" target="_blank" rel="noopener">✨ Guía e instrucciones Google Gemini</a>
-          <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/blob/main/skills/chispa-directivos/SKILL.md" target="_blank" rel="noopener">📘 Ver SKILL.md maestro</a>
+        <div id="tab-cli" class="tab-content active">
+          <p>Compatible con <strong>Claude Code, Cursor, OpenAI Codex, Gemini CLI y GitHub Copilot</strong>:</p>
+          <div class="cmd-box">
+            <code id="cmd-install">npx skills add gregoriohdd-rgb/chispa-directivos</code>
+            <button class="copy-btn" onclick="copiarCmd('cmd-install', this)">COPY</button>
+          </div>
+          <p>O clona el repositorio manualmente y copia <code>skills/chispa-directivos/</code> en tu carpeta de skills (<code>~/.cursor/skills/</code> o <code>~/.claude/skills/</code>).</p>
+        </div>
+
+        <div id="tab-claude" class="tab-content">
+          <p>Descarga el archivo <code>.zip</code> empaquetado con <code>SKILL.md</code> y las 5 guías de referencia, y súbelo en <strong>Claude Skills</strong> o dentro de un <strong>Claude Project</strong>.</p>
+          <div class="links-row">
+            <a class="chip-link" href="dist/chispa-directivos-skill.zip" download>⬇ Descargar chispa-directivos-skill.zip</a>
+            <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/releases/tag/v1.0.0" target="_blank" rel="noopener">📦 Ver Release v1.0.0</a>
+          </div>
+        </div>
+
+        <div id="tab-chatgpt" class="tab-content">
+          <p>Crea un <strong>Custom GPT</strong> en ChatGPT pegando las instrucciones adaptadas (&lt; 8,000 caracteres), agrega los 4 botones de inicio rápido, sube los 5 archivos de <code>references/</code> en <strong>Knowledge</strong> y activa <strong>Code Interpreter</strong> para exportar a <code>.docx</code>.</p>
+          <div class="links-row">
+            <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/blob/main/plataformas/chatgpt/instrucciones_custom_gpt.md" target="_blank" rel="noopener">🤖 Abrir instrucciones_custom_gpt.md ↗</a>
+            <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/tree/main/skills/chispa-directivos/references" target="_blank" rel="noopener">📂 Archivos references/ ↗</a>
+          </div>
+        </div>
+
+        <div id="tab-gemini" class="tab-content">
+          <p>Abre <strong>Google Gemini → Gestor de Gems → Nuevo Gem</strong>, pega las instrucciones del adaptador y adjunta los 5 archivos de <code>references/</code> (o vincúlalos desde Google Drive).</p>
+          <div class="links-row">
+            <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/blob/main/plataformas/gemini/instrucciones_gem.md" target="_blank" rel="noopener">✨ Abrir instrucciones_gem.md ↗</a>
+            <a class="chip-link" href="https://github.com/gregoriohdd-rgb/chispa-directivos/tree/main/skills/chispa-directivos/references" target="_blank" rel="noopener">📂 Archivos references/ ↗</a>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section class="section" id="arquitectura">
+      <div class="sec-kicker">// 04. Package Tree</div>
+      <h2 class="section-title">Estructura del repositorio</h2>
+      <p class="section-sub">Arquitectura modular limpia con divulgación progresiva (progressive disclosure).</p>
+      <pre class="tree-box">chispa-directivos/
+├── <span class="t-cyan">skills/chispa-directivos/</span>
+│   ├── <span class="t-amber">SKILL.md</span>                            # Instrucciones maestras estándar Agent Skill
+│   └── <span class="t-cyan">references/</span>
+│       ├── 01_pei_pat_polidocente.md       # Plantillas Anexo 1 y 3 · CGE 1-5 · Comités
+│       ├── 02_documento_gestion.md         # RVM 011-2019 · Unidocente vs Multigrado
+│       ├── 03_matriz_pedagogica_cneb.md    # Rúbricas analíticas por capacidades (AD/A/B/C)
+│       ├── 04_metas_smart_cge.md           # Escala CNEB · Cadena FODA → Objetivo → PAT
+│       └── 05_fuentes_y_contexto.md        # Normativa · SICRECE / SIAGIE / SíseVe
+├── <span class="t-cyan">plataformas/</span>
+│   ├── chatgpt/instrucciones_custom_gpt.md # Prompt y starters para Custom GPT
+│   └── gemini/instrucciones_gem.md         # Prompt para Google Gemini Gem
+└── <span class="t-cyan">dist/</span>chispa-directivos-skill.zip        # Bundle listo para importar</pre>
     </section>
   </main>
 
   <footer>
-    Creado por <a href="https://github.com/gregoriohdd-rgb" target="_blank" rel="noopener">gregoriohdd-rgb</a> ·
-    Basado en <a href="https://planificador.ugelutcubamba.edu.pe/react-app/chispa" target="_blank" rel="noopener">Planificador Docente Inteligente – UGEL Utcubamba</a> ·
-    Licencia MIT
+    <span>&gt;_ built by <a href="https://github.com/gregoriohdd-rgb" target="_blank" rel="noopener">gregoriohdd-rgb</a></span>
+    <span> · </span>
+    <a href="https://github.com/gregoriohdd-rgb/chispa-directivos" target="_blank" rel="noopener">github/chispa-directivos</a>
+    <span> · MIT License</span>
   </footer>
 
   <script>
-    function copiarCmd() {
-      const texto = document.getElementById('cmd-install').textContent;
+    function copiarCmd(id, btn) {
+      const texto = document.getElementById(id).textContent;
       navigator.clipboard.writeText(texto).then(() => {
-        const btn = document.querySelector('.copy-btn');
-        btn.textContent = '¡Copiado!';
-        setTimeout(() => btn.textContent = 'Copiar', 1800);
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED ✓';
+        setTimeout(() => btn.textContent = orig, 1600);
       });
+    }
+    function openTab(evt, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
     }
   </script>
 </body>
